@@ -7,6 +7,7 @@ import { InjectConnection, InjectRepository } from '@nestjs/typeorm';
 import { Connection, In, Repository } from 'typeorm';
 import { Sumula } from './entities/Sumula.entity';
 import { Server } from 'socket.io';
+import { sumulaRoom } from './sumula.room';
 
 @Injectable()
 export class SumulaService {
@@ -150,7 +151,8 @@ export class SumulaService {
         type: 'maxFaultsPerPlayer',
       });
     }
-    sender.emit(`alert:${sumulaId}`, messages);
+    if (!messages.length) return;
+    sender.to(sumulaRoom(sumulaId)).emit(`alert:${sumulaId}`, messages);
   }
 
   async getGameStatus({ id }: { id: string }): Promise<gameStatus> {
