@@ -10,7 +10,6 @@ import {
   Param,
   Post,
   Put,
-  Request,
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/modules/auth/guards/jwt-auth.guard';
@@ -41,10 +40,7 @@ export class SumulaController {
 
   @Post(`${urlBase}`)
   @Roles(Role.Admin)
-  async createSumula(
-    @Body() payload: Sumula,
-    @Request() req: any,
-  ): Promise<Sumula> {
+  async createSumula(@Body() payload: Sumula): Promise<Sumula> {
     return await this.sumulaService.create(payload);
   }
 

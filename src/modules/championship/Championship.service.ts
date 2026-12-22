@@ -53,13 +53,7 @@ export class ChampionshipService {
     return this.championshipKeyRepository.find(where && { where });
   }
 
-  async findOne({
-    id,
-    where,
-  }: {
-    id?: string;
-    where?: any;
-  }): Promise<Championship> {
+  async findOne({ id }: { id?: string; where?: any }): Promise<Championship> {
     const championship = await this.championshipRepository.findOne(id, {
       relations: [
         'category',

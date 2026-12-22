@@ -29,10 +29,10 @@ export class UserService {
       throw new BadRequestException('INVALIDROLE');
     }
     UserRequest.birthday = normalizeBirthday(UserRequest.birthday);
-    let user = await this.userRepository.findOne({
-        where: [{ login: UserRequest.login }, { email: UserRequest.email }],
-      }),
-      player: Player;
+    const user = await this.userRepository.findOne({
+      where: [{ login: UserRequest.login }, { email: UserRequest.email }],
+    });
+    let player: Player;
 
     if (user) {
       const type = user.login == UserRequest.login ? 'login' : 'email';

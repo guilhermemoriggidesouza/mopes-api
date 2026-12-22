@@ -25,15 +25,13 @@ export class ChampionshipController {
 
   @Get(`${urlBase}`)
   @Roles(Role.Admin, Role.Coach)
-  async findAllChampionships(@Request() req: any): Promise<Championship[]> {
+  async findAllChampionships(): Promise<Championship[]> {
     return await this.championshipService.findAll();
   }
 
   @Get(`championshipKeys`)
   @Roles(Role.Admin)
-  async findAllChampionshipKeys(
-    @Request() req: any,
-  ): Promise<ChampionshipKeys[]> {
+  async findAllChampionshipKeys(): Promise<ChampionshipKeys[]> {
     return await this.championshipService.findAllChampionshipKeys();
   }
 
@@ -71,7 +69,6 @@ export class ChampionshipController {
   async editChampionships(
     @Param('id') id: string,
     @Body() payload: Championship,
-    @Request() req: any,
   ): Promise<any> {
     return await this.championshipService.edit(id, payload as any);
   }

@@ -1,6 +1,12 @@
 import { Dependencies, Injectable } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import {
+  DeleteResult,
+  FindConditions,
+  Repository,
+  UpdateResult,
+} from 'typeorm';
+import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 import { CategoryGame } from './CategoryGame.entity';
 
 @Injectable()
@@ -28,7 +34,7 @@ export class CategoryGameService {
     where,
   }: {
     id?: string;
-    where?: object;
+    where?: FindConditions<CategoryGame>;
   }): Promise<CategoryGame> {
     return this.CategoryGameRepository.findOne(id, {
       where,
@@ -36,11 +42,14 @@ export class CategoryGameService {
     });
   }
 
-  async remove(id: string): Promise<object> {
+  async remove(id: string): Promise<DeleteResult> {
     return await this.CategoryGameRepository.delete(id);
   }
 
-  async edit(id: string, payload: object): Promise<object> {
+  async edit(
+    id: string,
+    payload: QueryDeepPartialEntity<CategoryGame>,
+  ): Promise<UpdateResult> {
     return await this.CategoryGameRepository.update(id, payload);
   }
 }

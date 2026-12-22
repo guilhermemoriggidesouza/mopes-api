@@ -118,7 +118,7 @@ export class TeamService {
     return await this.teamRepository.delete(id);
   }
 
-  async edit(id: string, payload: any, orgId: number): Promise<any> {
+  async edit(id: string, payload: any, _orgId: number): Promise<any> {
     return await this.teamRepository.update(id, payload);
   }
 

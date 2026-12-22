@@ -19,18 +19,18 @@ const urlBase = '/categoryGame';
 @Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class CategoryGameController {
-  constructor(private readonly CategoryGameService: CategoryGameService) {}
+  constructor(private readonly categoryGameService: CategoryGameService) {}
 
   @Get(`${urlBase}`)
   @Roles(Role.Admin, Role.Coach)
   async findAllCategoryGames(): Promise<CategoryGame[]> {
-    return await this.CategoryGameService.findAll();
+    return await this.categoryGameService.findAll();
   }
 
   @Get(`${urlBase}/:id`)
   @Roles(Role.Admin)
   async findOne(@Param('id') id: string): Promise<CategoryGame> {
-    return await this.CategoryGameService.findOne({ id });
+    return await this.categoryGameService.findOne({ id });
   }
 
   @Post(`${urlBase}`)
@@ -39,7 +39,7 @@ export class CategoryGameController {
     @Body() payload: CategoryGame,
     @Request() req: any,
   ): Promise<CategoryGame> {
-    return await this.CategoryGameService.create(payload, req.user?.id);
+    return await this.categoryGameService.create(payload, req.user?.id);
   }
 
   @Post(`${urlBase}/:id`)
@@ -48,12 +48,12 @@ export class CategoryGameController {
     @Param('id') id: string,
     @Body() payload: CategoryGame,
   ): Promise<any> {
-    return await this.CategoryGameService.edit(id, payload as any);
+    return await this.categoryGameService.edit(id, payload as any);
   }
 
   @Delete(`${urlBase}/:id`)
   @Roles(Role.Admin)
   async removeCategoryGame(@Param('id') id: string): Promise<any> {
-    return await this.CategoryGameService.remove(id);
+    return await this.categoryGameService.remove(id);
   }
 }

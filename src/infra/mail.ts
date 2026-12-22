@@ -22,7 +22,7 @@ class Mail {
       html: message,
     };
 
-    this.transporter.sendMail(mailOptions, function (error, info) {
+    this.transporter.sendMail(mailOptions, function (error) {
       if (error) {
         console.log(error);
         return error;
