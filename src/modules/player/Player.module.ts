@@ -11,4 +11,4 @@ import { Team } from '../team/Team.entity';
   providers: [PlayerService],
   exports: [PlayerService],
 })
-export class PlayerModule { }
+export class PlayerModule {}

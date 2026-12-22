@@ -19,7 +19,7 @@ const urlBase = '/org';
 @Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class OrgController {
-  constructor(private readonly orgService: OrgService) { }
+  constructor(private readonly orgService: OrgService) {}
 
   @Get(`${urlBase}`)
   @Roles(Role.Admin)

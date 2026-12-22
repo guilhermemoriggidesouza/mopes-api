@@ -15,12 +15,14 @@ const urlBase = '/file';
 
 @Controller()
 export class FileController {
-  constructor(private readonly fileService: FileService) { }
+  constructor(private readonly fileService: FileService) {}
 
   @Get(`${urlBase}/:fileName`)
   @UseGuards(JwtAuthGuard)
   async findOne(@Param('fileName') fileName: string): Promise<FileResponse> {
-    return await this.fileService.find({ fileName: decodeURIComponent(fileName) });
+    return await this.fileService.find({
+      fileName: decodeURIComponent(fileName),
+    });
   }
 
   // Sem login é permitido só para o cadastro público (/sign), que sobe

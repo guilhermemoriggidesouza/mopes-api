@@ -1,8 +1,18 @@
 import { RolesGuard } from '../../infra/role.guard';
 import { Roles } from '../../infra/role.decorators';
 import { Role } from '../../infra/role.enum';
-import { Body, Controller, Delete, Get, Param, Put, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Put,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
 import { JwtAuthGuard } from 'src/modules/auth/guards/jwt-auth.guard';
+import { assertOwnerOr } from 'src/modules/auth/access';
 import { Player } from './Player.entity';
 import { PlayerService } from './Player.service';
 const urlBase = '/player';
@@ -10,7 +20,7 @@ const urlBase = '/player';
 @Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class PlayerController {
-  constructor(private readonly playerService: PlayerService) { }
+  constructor(private readonly playerService: PlayerService) {}
 
   @Get(`${urlBase}`)
   @Roles(Role.Coach, Role.Admin)
@@ -20,7 +30,8 @@ export class PlayerController {
 
   @Get(`${urlBase}/:id`)
   @Roles(Role.Player, Role.Coach, Role.Admin)
-  async findOne(@Param('id') id: string): Promise<Player> {
+  async findOne(@Param('id') id: string, @Request() req: any): Promise<Player> {
+    assertOwnerOr(req.user, req.user.playerId, id, Role.Admin, Role.Coach);
     return await this.playerService.findOne({ id });
   }
 
@@ -28,12 +39,14 @@ export class PlayerController {
   @Roles(Role.Player, Role.Coach, Role.Admin)
   async findPlayedGames(
     @Param('id') id: string,
+    @Request() req: any,
   ): Promise<{ games: any[]; gols: number }> {
+    assertOwnerOr(req.user, req.user.playerId, id, Role.Admin, Role.Coach);
     return await this.playerService.getPlayedGamesAndGoals(id);
   }
 
   @Put(`${urlBase}/:id`)
-  @Roles(Role.Player, Role.Coach, Role.Admin)
+  @Roles(Role.Coach, Role.Admin)
   async editPlayers(
     @Param('id') id: string,
     @Body() payload: Player,
@@ -49,10 +62,13 @@ export class PlayerController {
 
   @Put(`${urlBase}/:id/insert-team/:teamId`)
   @Roles(Role.Player, Role.Admin)
-  async insetPlayerTeam(@Param('id') id: string, @Param('teamId') teamId: string,
+  async insetPlayerTeam(
+    @Param('id') id: string,
+    @Param('teamId') teamId: string,
+    @Request() req: any,
   ): Promise<any> {
+    // jogador só coloca a si mesmo num time
+    assertOwnerOr(req.user, req.user.playerId, id, Role.Admin);
     return await this.playerService.addTeam({ id, teamId });
   }
-
-
 }

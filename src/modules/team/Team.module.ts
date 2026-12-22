@@ -11,4 +11,4 @@ import { Org } from '../org/Org.entity';
   providers: [TeamService],
   exports: [TeamService],
 })
-export class TeamModule { }
+export class TeamModule {}

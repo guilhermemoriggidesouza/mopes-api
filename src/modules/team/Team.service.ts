@@ -13,14 +13,14 @@ export class TeamService {
     @InjectRepository(Org)
     private orgRepository: Repository<Org>,
     @InjectConnection() private readonly connection: Connection,
-  ) { }
+  ) {}
 
   async create(Team: any, creator: any, orgId: number): Promise<Team> {
     if (orgId) {
       const org = await this.orgRepository.findOne(orgId, {
         relations: ['teams', 'championships'],
-      })
-      Team.orgs = [org]
+      });
+      Team.orgs = [org];
     }
 
     if (Team.championshipId) {
@@ -66,19 +66,30 @@ export class TeamService {
   }
 
   async findAll(where?: any): Promise<Team[]> {
-    return this.teamRepository.find({ where, relations: ['championships', 'orgs'] });
+    return this.teamRepository.find({
+      where,
+      relations: ['championships', 'orgs'],
+    });
   }
 
-  async findByUserRole(userId: string, role: Role, orgId?: number): Promise<Team[]> {
+  async findByUserRole(
+    userId: string,
+    role: Role,
+    orgId?: number,
+  ): Promise<Team[]> {
     const query = this.teamRepository
       .createQueryBuilder('team')
       .leftJoinAndSelect('team.orgs', 'orgs')
       .leftJoinAndSelect('team.championships', 'championships');
 
     if (role === Role.Player) {
-      query.leftJoinAndSelect('team.players', 'player').where('player.id = :userId', { userId });
+      query
+        .leftJoinAndSelect('team.players', 'player')
+        .where('player.id = :userId', { userId });
     } else if (role === Role.Coach) {
-      query.leftJoinAndSelect('team.coachs', 'coach').where('coach.id = :userId', { userId });
+      query
+        .leftJoinAndSelect('team.coachs', 'coach')
+        .where('coach.id = :userId', { userId });
     } else {
       return [];
     }
@@ -98,12 +109,12 @@ export class TeamService {
   }
 
   async remove(id: string): Promise<any> {
-    const team: Team = await this.teamRepository.findOne({ where: { id } })
+    const team: Team = await this.teamRepository.findOne({ where: { id } });
     team.players = [];
-    team.orgs = []
-    team.championships = []
-    team.coachs = []
-    await this.teamRepository.save(team)
+    team.orgs = [];
+    team.championships = [];
+    team.coachs = [];
+    await this.teamRepository.save(team);
     return await this.teamRepository.delete(id);
   }
 
@@ -218,12 +229,14 @@ export class TeamService {
       LEFT JOIN sumula ON sumula_teams_team."sumulaId" = sumula.id
       LEFT JOIN status_game ON status_game."sumulaId" = sumula.id and status_game."teamId" = te.id
       LEFT JOIN championship ON championship.id = sumula."championshipId"
-      ${groupByKey
-        ? `LEFT JOIN championship_keys ON championship_keys.id = sumula."championshipKeysId"`
-        : ''
+      ${
+        groupByKey
+          ? `LEFT JOIN championship_keys ON championship_keys.id = sumula."championshipKeysId"`
+          : ''
       }
       where championship.id = ${championshipId}
-      GROUP by te.name, game.total, pointsRestrict.total, te.id${groupByKey ? ', championship_keys.name' : ''
+      GROUP by te.name, game.total, pointsRestrict.total, te.id${
+        groupByKey ? ', championship_keys.name' : ''
       }
       ${groupByKey ? 'ORDER BY key ASC NULLS LAST' : ''}
     `);

@@ -143,7 +143,10 @@ export class ChampionshipService {
     // nº de chaves vem da config do campeonato; no minimo 1 e no maximo
     // floor(times / 2) pra cada chave ter pelo menos 2 times.
     const wantedKeys = championship.keyNumber > 0 ? championship.keyNumber : 1;
-    const keyCount = Math.max(1, Math.min(wantedKeys, Math.floor(teams.length / 2)));
+    const keyCount = Math.max(
+      1,
+      Math.min(wantedKeys, Math.floor(teams.length / 2)),
+    );
 
     const keys = await Promise.all(
       Array.from({ length: keyCount }, (_, index) =>
@@ -223,5 +226,4 @@ export class ChampionshipService {
       removedGames: affected ?? 0,
     };
   }
-
 }

@@ -21,7 +21,7 @@ const urlBase = '/team';
 @Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class TeamController {
-  constructor(private readonly teamService: TeamService) { }
+  constructor(private readonly teamService: TeamService) {}
 
   @Get(`${urlBase}`)
   @Roles(Role.Admin, Role.Player, Role.Coach)
@@ -32,7 +32,11 @@ export class TeamController {
     @Query('championshipId') championshipId?: string,
   ): Promise<Team[]> {
     if (userId && role) {
-      return await this.teamService.findByUserRole(userId, role as Role, req.user.orgId);
+      return await this.teamService.findByUserRole(
+        userId,
+        role as Role,
+        req.user.orgId,
+      );
     }
 
     if (championshipId) {

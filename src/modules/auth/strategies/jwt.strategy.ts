@@ -1,11 +1,12 @@
 import config from 'src/config';
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { AuthService } from '../auth.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor() {
+  constructor(private readonly authService: AuthService) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: true,
@@ -13,8 +14,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
+  // o token só prova quem é; role/org vêm do banco (usuário apagado perde acesso)
   async validate(payload: any) {
-    const { password, iat, exp, ...user} = payload
-    return { ...user };
+    const user = await this.authService.findSessionUser(payload?.id);
+    if (!user) throw new UnauthorizedException();
+    return user;
   }
 }

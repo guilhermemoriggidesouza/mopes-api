@@ -23,7 +23,7 @@ export class SumulaService {
     @InjectRepository(Team)
     private readonly teamRepository: Repository<Team>,
     @InjectConnection() private readonly connection: Connection,
-  ) { }
+  ) {}
 
   async create(sumula: Sumula): Promise<Sumula> {
     return this.sumulaRepository.save({ ...sumula });
@@ -143,7 +143,7 @@ export class SumulaService {
 
     if (
       statusPerPlayer.faults %
-      sumula.championship.category.maxFaultsPerPlayer ==
+        sumula.championship.category.maxFaultsPerPlayer ==
       0
     ) {
       messages.push({
@@ -267,8 +267,10 @@ export class SumulaService {
     if (playerInMatch.infractions >= category.maxInfractionPerPlayer) {
       throw new BadRequestException('MAXINFRACTIONS');
     }
-    const playerTeamsIds = player.teams.map(t => t.id)
-    const teamId = teams.map(t => t.id).find(team => playerTeamsIds.includes(team))
+    const playerTeamsIds = player.teams.map((t) => t.id);
+    const teamId = teams
+      .map((t) => t.id)
+      .find((team) => playerTeamsIds.includes(team));
     await this.playerInMatchRepository.save({
       sumulaId: parseInt(id),
       teamId: teamId,
@@ -276,7 +278,15 @@ export class SumulaService {
     });
   }
 
-  async addingFault(playerId: number, sumulaId: number, fault: number): Promise<any> {
-    return await this.playerInMatchRepository.increment({ sumulaId, playerId }, 'infractions', fault);
+  async addingFault(
+    playerId: number,
+    sumulaId: number,
+    fault: number,
+  ): Promise<any> {
+    return await this.playerInMatchRepository.increment(
+      { sumulaId, playerId },
+      'infractions',
+      fault,
+    );
   }
 }

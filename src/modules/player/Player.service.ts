@@ -12,7 +12,7 @@ export class PlayerService {
     @InjectRepository(Team)
     private readonly teamRepository: Repository<Team>,
     @InjectConnection() private readonly connection: Connection,
-  ) { }
+  ) {}
 
   async findAll(): Promise<Player[]> {
     return this.playerRepository.find();
@@ -33,7 +33,9 @@ export class PlayerService {
     return await this.playerRepository.update(id, payload);
   }
 
-  async getPlayedGamesAndGoals(playerId: string): Promise<{ games: any[]; gols: number }> {
+  async getPlayedGamesAndGoals(
+    playerId: string,
+  ): Promise<{ games: any[]; gols: number }> {
     const games = await this.connection.query(
       `
       SELECT DISTINCT s.id, s."championshipId", s."actualPeriod"
@@ -60,12 +62,14 @@ export class PlayerService {
     };
   }
 
-  async addTeam({ teamId, id }: { id: string, teamId: string }): Promise<any> {
-    const player = await this.playerRepository.findOne(id, { relations: ["teams"] })
-    if (!player) throw new NotFoundException('Jogador não encontrado')
-    const team = await this.teamRepository.findOne(teamId)
-    if (!team) throw new NotFoundException('Time não encontrado')
-    if (player.teams?.some((t) => String(t.id) === String(team.id))) return
+  async addTeam({ teamId, id }: { id: string; teamId: string }): Promise<any> {
+    const player = await this.playerRepository.findOne(id, {
+      relations: ['teams'],
+    });
+    if (!player) throw new NotFoundException('Jogador não encontrado');
+    const team = await this.teamRepository.findOne(teamId);
+    if (!team) throw new NotFoundException('Time não encontrado');
+    if (player.teams?.some((t) => String(t.id) === String(team.id))) return;
     await this.playerRepository
       .createQueryBuilder()
       .relation(Team, 'players')

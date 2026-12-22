@@ -25,7 +25,7 @@ export class SumulaController {
   constructor(
     private readonly sumulaService: SumulaService,
     private readonly sumulaGateway: SumulaGateway,
-  ) { }
+  ) {}
 
   @Get(`${urlBase}`)
   @Roles(Role.Admin)

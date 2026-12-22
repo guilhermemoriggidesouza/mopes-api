@@ -22,7 +22,10 @@ export class FileService {
     }
   }
 
-  async create(file: FileRequest, authenticated: boolean): Promise<FileResponse> {
+  async create(
+    file: FileRequest,
+    authenticated: boolean,
+  ): Promise<FileResponse> {
     if (!authenticated) {
       this.assertAnonymousUploadAllowed(file);
     }
@@ -30,7 +33,7 @@ export class FileService {
       const signedUrl = s3.getSignedUrl('putObject', {
         Bucket: config.aws.bucket,
         Key: file.fileName,
-        ContentType: file.contentType
+        ContentType: file.contentType,
       });
       return {
         url: signedUrl,
@@ -60,11 +63,14 @@ export class FileService {
 
   async remove(fileName: string): Promise<any> {
     try {
-      console.log(fileName)
-      s3.deleteObject({ Bucket: config.aws.bucket, Key: fileName }, (err, data) => {
-        if (err) throw new Error(err.message)
-        console.log(err, data, config.aws.bucket)
-      });
+      console.log(fileName);
+      s3.deleteObject(
+        { Bucket: config.aws.bucket, Key: fileName },
+        (err, data) => {
+          if (err) throw new Error(err.message);
+          console.log(err, data, config.aws.bucket);
+        },
+      );
       return { success: true };
     } catch (error) {
       console.log(error);

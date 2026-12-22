@@ -62,7 +62,6 @@ export class Team {
   players: Player[];
 
   @ManyToMany(() => User)
-  @JoinTable({ name: "coachs" })
+  @JoinTable({ name: 'coachs' })
   coachs?: User[];
-
 }
